@@ -8,6 +8,7 @@ The course allows AI tools as learning and development assistants, provided thei
 |---|---|---|
 | Claude Code (VS Code extension, agent mode) | Claude Opus 5.5 (`claude-opus-5-5`) | Planning, implementation, tests, the evaluation code, the notebook, documentation |
 | claude.ai artifact | Claude | The written project plan (the "Production RAG Service Plan" page, kept outside the repository) |
+| Claude chat (claude.ai) | Claude Haiku 5.5 (`claude-haiku-5-5`) | Project review, the frontend redesign, the two documentation fixes, running the test suite (24-25 November 2026) |
 
 Models used *inside* the product, not as assistants: a Groq-hosted LLM for answers, a different Groq-hosted LLM as the evaluation judge, and Gemini embeddings. Their model IDs are recorded in each evaluation summary (`evals/results/<run>/summary.md`).
 

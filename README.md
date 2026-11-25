@@ -78,7 +78,7 @@ Optional settings, with their defaults:
 | Variable | Default | Purpose |
 |---|---|---|
 | `DATA_DIR` | `data/runtime` | Chroma files and the SQLite registry. Point it outside OneDrive to avoid sync file locks |
-| `CHUNK_CONFIG` | `A` | Chunking configuration for uploads (`A` = 1000/150, `B` = 500/75) |
+| `CHUNK_CONFIG` | `B` | Chunking configuration for uploads (`A` = 1000/150, `B` = 500/75) |
 | `TOP_K` | `5` | Chunks retrieved per question |
 | `OFF_TOPIC_FLOOR`, `ANSWER_THRESHOLD` | calibrated values in `config.py` | Similarity cut-offs (see EVAL.md) |
 | `QUESTIONS_PER_MINUTE`, `UPLOADS_PER_MINUTE` | `10`, `10` | Per-IP rate limits |
@@ -135,6 +135,10 @@ A refusal is still `200`, with `answerable: false` and a `refusal_reason` of `no
 ```powershell
 python -m pytest
 ```
+
+Last full run (25 November 2026): **182 passed**. The output is saved in [test_output.txt](test_output.txt).
+
+Chroma cannot run from inside a OneDrive folder. If you see `disk I/O error`, set `DATA_DIR` in `.env` to a folder outside OneDrive, and run the tests with the same setting.
 
 The tests replace Gemini and Groq with deterministic fakes, so they make no network calls and need no keys. They cover ingestion, retrieval, citation checks, guardrails, rate limiting, every API outcome and error code, the HTML pages, and the evaluation metrics. If your machine blocks pytest's default temporary folder, add `--basetemp=.pytest_tmp` and delete that folder afterwards.
 

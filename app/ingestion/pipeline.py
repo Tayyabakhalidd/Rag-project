@@ -1,9 +1,9 @@
 """Ingestion pipeline, part 1: validate -> extract -> chunk.
 
-``prepare_document`` is the single entry point the document service (and the
-evaluation script) will call. It is pure CPU work with no network or storage,
-so the API layer should run it in a worker thread (``asyncio.to_thread``) to
-keep the server responsive. Embedding and storage are added in the next step.
+``prepare_document`` is the single entry point the document service and the
+evaluation script call. It is pure CPU work with no network or storage, so the
+API layer runs it in a worker thread (``asyncio.to_thread``) to keep the server
+responsive. Embedding and storage happen afterwards, in ``DocumentService``.
 """
 
 from app.config import ChunkConfig, Settings

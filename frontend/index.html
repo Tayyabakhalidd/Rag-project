@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Production RAG Service</title>
-  <!-- Pico.css (classless styling for forms and tables), pinned to major version 2 -->
+  <!-- Pico.css base styles (pinned to major version 2), themed by styles.css -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -12,7 +12,7 @@
 <header class="container">
   <hgroup>
     <h1>Production RAG Service</h1>
-    <p>Upload PDF or DOCX documents, ask questions, and read answers with citations to the retrieved passages.</p>
+    <p>Upload your PDF or DOCX documents, ask a question in plain language, and get a grounded answer with citations back to the exact passages it used.</p>
   </hgroup>
   <p class="status-line">
     <span class="pill {{ 'ok' if embeddings_configured else 'bad' }}">Embeddings {{ 'configured' if embeddings_configured else 'not configured' }}</span>
@@ -33,7 +33,7 @@
   {% endif %}
 
   <section id="upload">
-    <h2>1. Upload a document</h2>
+    <h2>Add a source</h2>
     <form action="/ui/documents" method="post" enctype="multipart/form-data">
       <fieldset role="group">
         <input type="file" name="file" accept=".pdf,.docx" required aria-label="PDF or DOCX file">
@@ -44,7 +44,7 @@
   </section>
 
   <section id="documents">
-    <h2>2. Your documents ({{ documents | length }})</h2>
+    <h2>Your document library <span class="count">{{ documents | length }}</span></h2>
     {% if documents %}
     <div class="overflow-auto">
       <table class="striped">
@@ -75,7 +75,7 @@
   </section>
 
   <section id="ask">
-    <h2>3. Ask a question</h2>
+    <h2>Ask a question</h2>
     <form action="/ui/ask#answer" method="post">
       <label for="question">Question</label>
       <textarea id="question" name="question" rows="3" required maxlength="{{ max_question_chars }}"
@@ -142,7 +142,7 @@
   {% endif %}
 </main>
 
-<footer class="container muted">
+<footer class="container">
   <small>Answers cite the retrieved chunks as [C1], [C2] and so on. Text in the "Not from your documents" box is general knowledge and is never cited.</small>
 </footer>
 </body>
