@@ -20,6 +20,9 @@ from app.main import create_app
 FAKE_GROQ_KEY = "gsk_TESTONLYfakekey1234567890abcdef"
 FAKE_GEMINI_KEY = "AIzaTESTONLYfakekey1234567890abcdefgh"
 TEST_DIMENSIONS = 256  # large enough that unrelated words rarely share a slot
+TEST_USER = "tester"
+TEST_PASSWORD = "correct-horse-battery"
+TEST_SESSION_SECRET = "test-session-secret-0123456789abcdef"
 
 
 class FakeEmbedder:
@@ -94,6 +97,7 @@ def settings(tmp_path) -> Settings:
         # Thresholds suited to the bag-of-words fake embedder.
         off_topic_floor=0.10,
         answer_threshold=0.20,
+        session_secret=TEST_SESSION_SECRET,
     )
 
 
@@ -114,6 +118,23 @@ def app(settings, fake_embedder, fake_llm):
 
 
 @pytest.fixture
-def client(app) -> TestClient:
-    """HTTP client that calls the app in-process (no server needed)."""
+def anon_client(app) -> TestClient:
+    """HTTP client that is NOT logged in (for testing the login protection)."""
     return TestClient(app)
+
+
+def login_client(app) -> TestClient:
+    """A TestClient for ``app`` that has logged in as the test user."""
+    from app.auth import hash_password
+
+    app.state.users.add(TEST_USER, hash_password(TEST_PASSWORD))
+    http = TestClient(app)
+    response = http.post("/login", data={"username": TEST_USER, "password": TEST_PASSWORD}, follow_redirects=False)
+    assert response.status_code == 303, "test login failed"
+    return http
+
+
+@pytest.fixture
+def client(app) -> TestClient:
+    """HTTP client that is logged in as the test user (no server needed)."""
+    return login_client(app)

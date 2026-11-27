@@ -10,7 +10,7 @@ from app.errors import DocumentNotFoundError, UpstreamUnavailableError
 from app.logging_setup import JsonFormatter, redact
 from app.main import create_app
 from fastapi.testclient import TestClient
-from tests.conftest import FAKE_GEMINI_KEY, FAKE_GROQ_KEY
+from tests.conftest import FAKE_GEMINI_KEY, FAKE_GROQ_KEY, login_client
 from tests.factories import make_pdf
 
 
@@ -140,7 +140,7 @@ def test_app_errors_map_to_status_and_shape(app):
     async def upstream():
         raise UpstreamUnavailableError()
 
-    client = TestClient(app)
+    client = login_client(app)
     response = client.get("/_test/missing")
     assert response.status_code == 404
     assert_error_shape(response.json(), "document_not_found")

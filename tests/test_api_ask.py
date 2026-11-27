@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.config import MAX_QUESTION_CHARS
 from app.errors import UpstreamRateLimitedError, UpstreamUnavailableError
 from app.main import create_app
-from tests.conftest import FAKE_GEMINI_KEY, FakeLLM
+from tests.conftest import FAKE_GEMINI_KEY, FakeLLM, login_client
 from tests.factories import make_docx, make_pdf
 from tests.test_api import assert_error_shape
 
@@ -202,7 +202,7 @@ def test_instructions_inside_a_document_are_sent_as_data(client, fake_llm):
 
 
 def test_question_rate_limit_returns_429_with_retry_after(settings, fake_embedder, fake_llm):
-    limited = TestClient(create_app(settings.model_copy(update={"questions_per_minute": 2}),
+    limited = login_client(create_app(settings.model_copy(update={"questions_per_minute": 2}),
                                     embedder=fake_embedder, llm=fake_llm))
     assert ask(limited, "first").status_code == 200
     assert ask(limited, "second").status_code == 200
@@ -254,7 +254,7 @@ def test_unconfigured_llm_returns_503(tmp_path, fake_embedder):
     bare = Settings(_env_file=None, data_dir=tmp_path / "d", groq_api_key=None, llm_model=None,
                     embedding_model="m", embedding_dimensions=fake_embedder.dimensions,
                     off_topic_floor=0.1, answer_threshold=0.2)
-    client = TestClient(create_app(bare, embedder=fake_embedder))  # real Groq client, but no key
+    client = login_client(create_app(bare, embedder=fake_embedder))  # real Groq client, but no key
     upload_pdf(client)
     response = ask(client, "What does the MEASURE function analyze?")
     assert response.status_code == 503
@@ -292,7 +292,7 @@ def test_blank_pdf_returns_400_and_text_file_returns_415(client):
 
 
 def test_oversized_upload_returns_413(settings, fake_embedder):
-    small = TestClient(create_app(settings.model_copy(update={"max_upload_mb": 1}), embedder=fake_embedder,
+    small = login_client(create_app(settings.model_copy(update={"max_upload_mb": 1}), embedder=fake_embedder,
                                   llm=FakeLLM()))
     big = make_pdf(RMF_PAGES) + b"%" + b"0" * (1024 * 1024 + 10)
     response = small.post("/api/v1/documents", files={"file": ("big.pdf", big, "application/pdf")})

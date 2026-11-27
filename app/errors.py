@@ -76,6 +76,12 @@ class UnsupportedFileTypeError(AppError):
     message = "This file type is not supported. Upload a PDF or DOCX file."
 
 
+class AuthenticationRequiredError(AppError):
+    status_code = 401
+    code = "authentication_required"
+    message = "Please log in to use this service."
+
+
 class RateLimitExceededError(AppError):
     status_code = 429
     code = "rate_limit_exceeded"

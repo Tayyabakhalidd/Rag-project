@@ -8,7 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Path, Response, UploadFile, status
 
-from app.api.deps import get_document_service, limit_uploads
+from app.api.deps import get_document_service, limit_uploads, require_api_user
 from app.config import Settings, get_settings
 from app.ingestion.validation import read_upload_limited
 from app.schemas import DocumentListResponse, DocumentResponse, ErrorResponse, HealthResponse
@@ -56,7 +56,7 @@ async def health(settings: Annotated[Settings, Depends(get_settings)]) -> Health
         429: {"model": ErrorResponse, "description": "Rate limit exceeded"},
         503: {"model": ErrorResponse, "description": "Embedding API or vector database unavailable"},
     },
-    dependencies=[Depends(limit_uploads)],
+    dependencies=[Depends(require_api_user), Depends(limit_uploads)],
 )
 async def upload_document(
     file: Annotated[UploadFile, File(description="PDF or DOCX document")],
@@ -73,6 +73,7 @@ async def upload_document(
     response_model=DocumentListResponse,
     tags=["documents"],
     summary="List indexed documents",
+    dependencies=[Depends(require_api_user)],
 )
 async def list_documents(
     service: Annotated[DocumentService, Depends(get_document_service)],
@@ -87,6 +88,7 @@ async def list_documents(
     tags=["documents"],
     summary="Get one document's metadata",
     responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
+    dependencies=[Depends(require_api_user)],
 )
 async def get_document(
     document_id: DocumentIdPath,
@@ -102,6 +104,7 @@ async def get_document(
     summary="Delete a document and its vectors",
     description="Removes every vector of the document, so its text can never be retrieved or cited again.",
     responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    dependencies=[Depends(require_api_user)],
 )
 async def delete_document(
     document_id: DocumentIdPath,

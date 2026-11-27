@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
-from app.api.deps import get_qa_service, limit_questions
+from app.api.deps import get_qa_service, limit_questions, require_api_user
 from app.retrieval import RetrievedChunk
 from app.schemas import AskRequest, AskResponse, CitationOut, ErrorResponse, RetrievedChunkOut, SearchRequest, SearchResponse
 from app.services.qa_service import AskResult, QAService
@@ -59,7 +59,7 @@ def ask_response(result: AskResult, request_id: str) -> AskResponse:
         429: {"model": ErrorResponse, "description": "Rate limit exceeded"},
         503: {"model": ErrorResponse, "description": "Embedding API, LLM or vector database unavailable"},
     },
-    dependencies=[Depends(limit_questions)],
+    dependencies=[Depends(require_api_user), Depends(limit_questions)],
 )
 async def ask(body: AskRequest, request: Request, qa: Annotated[QAService, Depends(get_qa_service)]) -> AskResponse:
     result = await qa.ask(body.question, body.top_k, body.document_ids)
@@ -77,7 +77,7 @@ async def ask(body: AskRequest, request: Request, qa: Annotated[QAService, Depen
         429: {"model": ErrorResponse},
         503: {"model": ErrorResponse},
     },
-    dependencies=[Depends(limit_questions)],
+    dependencies=[Depends(require_api_user), Depends(limit_questions)],
 )
 async def search(body: SearchRequest, qa: Annotated[QAService, Depends(get_qa_service)]) -> SearchResponse:
     started = time.perf_counter()

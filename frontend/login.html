@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Production RAG Service</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-body">
+<main class="login-card" aria-labelledby="login-title">
+  <section class="login-form">
+    <h1 id="login-title">Login</h1>
+    {% if error %}
+    <p class="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form action="/login" method="post">
+      <label class="field">
+        <span>Username</span>
+        <input name="username" value="{{ username }}" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="login-button">Login</button>
+    </form>
+    <p class="login-note">Accounts are created by the administrator.</p>
+  </section>
+  <aside class="login-panel" aria-hidden="true">
+    <h2>WELCOME BACK!</h2>
+    <p>Already a member? Please log in.</p>
+  </aside>
+</main>
+</body>
+</html>

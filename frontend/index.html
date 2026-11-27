@@ -18,6 +18,12 @@
     <span class="pill {{ 'ok' if embeddings_configured else 'bad' }}">Embeddings {{ 'configured' if embeddings_configured else 'not configured' }}</span>
     <span class="pill {{ 'ok' if llm_configured else 'bad' }}">LLM {{ 'configured' if llm_configured else 'not configured' }}</span>
     <a href="/docs">API docs</a>
+    {% if username %}
+    <span class="signed-in">Signed in as <strong>{{ username }}</strong></span>
+    <form action="/logout" method="post" class="inline">
+      <button type="submit" class="small secondary">Log out</button>
+    </form>
+    {% endif %}
   </p>
 </header>
 

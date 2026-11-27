@@ -107,6 +107,15 @@ class Settings(BaseSettings):
     questions_per_minute: int = Field(default=10, ge=1)
     uploads_per_minute: int = Field(default=10, ge=1)
 
+    # --- Login -------------------------------------------------------------
+    # Signs the session cookie. Put a long random string in .env as SESSION_SECRET.
+    # Without it a random secret is used, so everyone is logged out on restart.
+    session_secret: SecretStr | None = None
+    session_hours: int = Field(default=12, ge=1, le=168, description="How long a login lasts")
+    # True when the site is served over HTTPS (deployment): the cookie is then sent only over HTTPS.
+    session_cookie_secure: bool = False
+    login_attempts_per_minute: int = Field(default=5, ge=1, description="Login attempts per IP per minute")
+
     # --- Upload limits -----------------------------------------------------
     max_upload_mb: int = Field(default=20, ge=1, description="Largest accepted upload, in MB")
     max_pdf_pages: int = Field(default=500, ge=1)
@@ -145,7 +154,7 @@ class Settings(BaseSettings):
 
     def secret_values(self) -> list[str]:
         """Return the raw secret strings so the log filter can redact them."""
-        secrets = [self.groq_api_key, self.gemini_api_key]
+        secrets = [self.groq_api_key, self.gemini_api_key, self.session_secret]
         return [s.get_secret_value() for s in secrets if s and s.get_secret_value()]
 
 

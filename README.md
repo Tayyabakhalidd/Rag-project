@@ -100,6 +100,18 @@ uvicorn app.main:app --reload
 
 To index the corpus, upload the three files from `corpus/` through the page or the API.
 
+## Login
+
+The web pages and the API need a login. There is no sign-up page: create an account from the command line.
+
+```powershell
+python -m app.create_user yourname
+```
+
+Add a long random `SESSION_SECRET` to `.env` (for example 64 random letters and digits). Without it, everyone is logged out whenever the server restarts. On a public HTTPS site also set `SESSION_COOKIE_SECURE=true`.
+
+Passwords are stored as salted scrypt hashes. Sessions last `SESSION_HOURS` (12 by default). `/health` and the stylesheet stay public. Swagger works after logging in on the main page in the same browser.
+
 ## API
 
 All JSON endpoints are documented with examples in Swagger at `/docs`.
@@ -136,7 +148,7 @@ A refusal is still `200`, with `answerable: false` and a `refusal_reason` of `no
 python -m pytest
 ```
 
-Last full run (25 November 2026): **182 passed**. The output is saved in [test_output.txt](test_output.txt).
+Last full run (27 November 2026): **199 passed**, including the login tests. The output is saved in [test_output.txt](test_output.txt).
 
 Chroma cannot run from inside a OneDrive folder. If you see `disk I/O error`, set `DATA_DIR` in `.env` to a folder outside OneDrive, and run the tests with the same setting.
 

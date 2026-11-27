@@ -10,6 +10,7 @@ real ``.env`` file.
 """
 
 import logging
+import secrets
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -30,6 +31,7 @@ from app.retrieval import Retriever
 from app.services.document_service import DocumentService
 from app.services.qa_service import QAService
 from app.storage.registry import DocumentRegistry
+from app.storage.users import UserRegistry
 from app.storage.vector_store import ChromaVectorStore
 
 logger = logging.getLogger("app")
@@ -110,6 +112,11 @@ def create_app(
     # Make route dependencies use the same settings object the app was built with.
     app.dependency_overrides[get_settings] = lambda: settings
     app.state.settings = settings
+    if settings.session_secret and settings.session_secret.get_secret_value():
+        app.state.session_secret = settings.session_secret.get_secret_value()
+    else:
+        app.state.session_secret = secrets.token_urlsafe(32)
+        logger.warning("SESSION_SECRET is not set: logins will end when the server restarts.")
 
     # Shared components: one registry, one vector collection, one cached embedder.
     settings.data_dir.mkdir(parents=True, exist_ok=True)
@@ -119,7 +126,9 @@ def create_app(
     retriever = Retriever(vectors, cached_embedder)
     app.state.document_service = DocumentService(settings, registry, vectors, cached_embedder)
     app.state.qa_service = QAService(settings, registry, retriever, llm or GroqLLM(settings))
+    app.state.users = UserRegistry(settings.data_dir / "users.sqlite3")
     app.state.question_limiter = RateLimiter(settings.questions_per_minute)
+    app.state.login_limiter = RateLimiter(settings.login_attempts_per_minute)
     app.state.upload_limiter = RateLimiter(settings.uploads_per_minute)
 
     app.add_middleware(RequestContextMiddleware)

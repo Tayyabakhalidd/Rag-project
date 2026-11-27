@@ -7,7 +7,8 @@ route opts in by listing them.
 
 from fastapi import Request
 
-from app.errors import RateLimitExceededError
+from app.auth import read_session_token
+from app.errors import AuthenticationRequiredError, RateLimitExceededError
 from app.guardrails import RateLimiter
 from app.services.document_service import DocumentService
 from app.services.qa_service import QAService
@@ -41,3 +42,24 @@ def limit_questions(request: Request) -> None:
 def limit_uploads(request: Request) -> None:
     """Per-IP limit for uploads (UPLOADS_PER_MINUTE)."""
     _enforce(request.app.state.upload_limiter, request)
+
+
+SESSION_COOKIE = "rag_session"
+
+
+def session_user(request: Request) -> str | None:
+    """The logged-in username, or None when the cookie is missing, forged or expired."""
+    return read_session_token(request.cookies.get(SESSION_COOKIE), request.app.state.session_secret)
+
+
+def require_api_user(request: Request) -> str:
+    """Dependency for JSON routes: answer 401 when nobody is logged in."""
+    user = session_user(request)
+    if user is None:
+        raise AuthenticationRequiredError()
+    return user
+
+
+def limit_logins(request: Request) -> None:
+    """Per-IP limit for login attempts (LOGIN_ATTEMPTS_PER_MINUTE)."""
+    _enforce(request.app.state.login_limiter, request)
