@@ -337,3 +337,20 @@ Successful uploads and deletes redirect back to the page (Post/Redirect/Get), so
 - **Ingestion.** There is no OCR, and re-saved files are not recognised as duplicates.
 - **Citation granularity.** Citations are per page, and a passage crossing a page break is split there.
 - **Calibration.** Thresholds were calibrated on the golden set itself.
+
+## 15. Login and access control
+
+**What was built.** Accounts are created from the command line (`python -m app.create_user <name>`), because the service has no sign-up page. Passwords are stored as salted scrypt hashes, never as plain text. Logging in sets a signed session cookie (HMAC-SHA256, `HttpOnly`, `SameSite=Lax`) that lasts `SESSION_HOURS` (12 by default). The web pages redirect to `/login` when nobody is logged in; the JSON API returns `401 authentication_required`. `/health`, the login page and the stylesheet stay public. Login attempts are limited per IP (`LOGIN_ATTEMPTS_PER_MINUTE`, 5 by default).
+
+**Why.** The brief makes login a bonus (A). The service would otherwise let anyone upload documents and ask questions, so a simple login protects the upload and question routes without adding a third-party service.
+
+**Alternatives rejected.**
+- *JWT access tokens* (the form bonus A describes). A browser page is simpler with a cookie: the browser sends it automatically, the frontend needs no token handling, and Swagger works after logging in on the same site. JWT is a good next step if a separate mobile or React client needs it.
+- *A hosted auth service* (Auth0, Firebase Auth). It adds an external dependency, cost and setup for one account owner.
+- *A public sign-up page.* Not needed for a single-owner service, and it would need email checks and rate limits to be safe.
+
+**Trade-offs.**
+- Cost: scrypt hashing takes about 50 ms per login, which is deliberate. Sessions use the standard library only, so there are no new dependencies.
+- Limits: all logged-in users share the same documents. Bonus A's per-user separation is not built. There is no password reset; the account owner runs the command again with a new name.
+- Restarts: if `SESSION_SECRET` is not set, a random secret is used and everyone is logged out on restart. Set it in `.env` to keep sessions across restarts.
+

@@ -36,6 +36,13 @@ The main prompts, in order (shortened where marked; the decisions themselves are
 
 Answers given in the multiple-choice questions (all recorded as decisions in DESIGN.md): the corpus; Groq for answers with a different Groq model as judge; Gemini embeddings; Chroma plus SQLite; own code plus the LangChain text splitter only; Jinja2 and Pico.css with no JavaScript; labelled general knowledge; refusal rules; which bonuses to attempt; and approval to run the live evaluation.
 
+8. **Review.** "Review the project, because tomorrow I am going to understand every single file, and do the remaining work": a full read of the code, with a list of issues and a reading order (`Project_Review_and_Study_Guide.md`).
+9. **Frontend redesign.** "Make the frontend clean and attractive, using the theme colours in the attached image": the page styles were rewritten; the template markup and form actions were kept.
+10. **Documentation fixes and test run.** Corrected the README default (`CHUNK_CONFIG=B`), the pipeline docstring, and recorded the test run (182 passed, 25 November 2026; `test_output.txt`).
+11. **Login and the dark red theme.** "Create a login page like the attached theme and apply the same colours to the site": session login with accounts, protected pages and API, tests (199 passing), `DESIGN.md` section 15. Asked which login behaviour and which colours to use, the student chose real accounts and the red theme.
+
+Tests were run by the assistant on the student's PC (182 passed, then 199 passed after the login work) and the output is saved in `test_output.txt`. The student's own run is still to do.
+
 ## Chat history
 
 The Claude Code project-session export is saved separately in Downloads as `Rag-project-Claude-Code-Transcript.zip`. It contains the session event log and a readable conversation transcript. Credential-like values are redacted and hidden reasoning is omitted; local paths remain. Submit the archive separately with the project, not in the Git repository.
