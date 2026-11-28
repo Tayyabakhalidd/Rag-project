@@ -2,7 +2,7 @@
 
 The original prompt-v1 baseline is saved in `evals/results/20261122T120041Z/`. The current A/B comparison uses two full prompt-v2 runs saved in `evals/results/20261124T132004Z/` and `evals/results/20261124T134115Z/`; each folder contains summaries, per-question CSVs, answers and judge verdicts.
 
-> **Status (24 Nov 2026).** Configurations A (1000/150) and B (500/75) were both evaluated twice with prompt v2. Retrieval scores were identical across the two runs. B is selected as the service default because relevant passages ranked higher (MRR and hit@1/3) and it showed a small average answer-correctness edge. A retrieved more of the expected evidence in the top five (higher recall@5). The choice and trade-off are detailed in section 5. The 15-row judge calibration sample was reviewed and approved by the user. All 15 approved labels match the judge (100% observed agreement); because suggested labels were shown during review, this is not an independent blind estimate of judge accuracy.
+> **Status (28 Nov 2026).** Configurations A (1000/150) and B (500/75) were each evaluated three times with prompt v2 (runs 1 and 2 on 24 Nov, run 3 on 28 Nov). Retrieval scores were identical in all three runs. B is selected as the service default because relevant passages ranked higher (MRR and hit@1/3) and it had a small average answer-correctness edge over the three runs (1.60 against 1.54). A retrieved more of the expected evidence in the top five (higher recall@5). Answer scores varied between runs, and in run 3 B had one faithfulness failure (q22) that A did not. The choice and trade-off are detailed in section 5. The 15-row judge calibration sample was reviewed and approved by the user. All 15 approved labels match the judge (100% observed agreement); because suggested labels were shown during review, this is not an independent blind estimate of judge accuracy.
 
 ## 1. Method and tools
 
@@ -88,40 +88,40 @@ These are the best-chunk similarity scores of the golden questions, from the ret
 
 ### Retrieval (24 answerable questions)
 
-The retrieval pass is deterministic for this corpus, embedding model and index, so both runs produced the same metrics.
+The retrieval pass is deterministic for this corpus, embedding model and index, so all three runs produced the same metrics.
 
 | Config | hit@1 | hit@3 | hit@5 | recall@1 | recall@3 | recall@5 | MRR |
 |---|---|---|---|---|---|---|---|
 | A (1000/150) | 0.583 | 0.875 | **0.958** | 0.542 | 0.854 | **0.917** | 0.732 |
 | B (500/75) | **0.625** | **0.917** | 0.917 | **0.604** | **0.875** | 0.875 | **0.764** |
 
-B more often puts a relevant chunk near the top. A more often includes all expected evidence somewhere in the first five. B also fixed three recurring A problems in both runs: q06 (confused definitions), q14 (missed the specific passage), and q24 (partly answered question). q21 remained a miss for both.
+B more often puts a relevant chunk near the top. A more often includes all expected evidence somewhere in the first five. B also fixed three recurring A problems in all three runs: q06 (confused definitions), q14 (missed the specific passage), and q24 (partly answered question). q21 remained a miss for both.
 
-### Answer quality across two runs
+### Answer quality across three runs
 
-Groq answers and judge ratings can vary between runs. Values below are the per-run rates and the simple mean of those two runs; this small sample is not a statistical guarantee.
+Groq answers and judge ratings can vary between runs. Values below are the per-run rates and the simple mean of those three runs; this small sample is not a statistical guarantee.
 
-| Metric | A run 1 | A run 2 | A mean | B run 1 | B run 2 | B mean |
-|---|---:|---:|---:|---:|---:|---:|
-| Answered rate on answerable questions | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 |
-| Faithfulness (judge) | 0.955 | 0.909 | 0.932 | 0.909 | 0.909 | 0.909 |
-| Mean correctness (0–2) | 1.625 | 1.542 | 1.583 | 1.583 | 1.625 | **1.604** |
-| Fully correct share | 0.750 | 0.667 | 0.708 | 0.708 | 0.750 | **0.729** |
-| Unanswerable handled correctly | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| Off-topic refused before LLM call | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| Raw citation validity | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Metric | A run 1 | A run 2 | A run 3 | A mean | B run 1 | B run 2 | B run 3 | B mean |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Answered rate on answerable questions | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 | 0.917 |
+| Faithfulness (judge) | 0.955 | 0.909 | 0.909 | 0.924 | 0.909 | 0.909 | 0.909 | 0.909 |
+| Mean correctness (0–2) | 1.625 | 1.542 | 1.458 | 1.542 | 1.583 | 1.625 | 1.583 | **1.597** |
+| Fully correct share | 0.750 | 0.667 | 0.625 | 0.681 | 0.708 | 0.750 | 0.708 | **0.722** |
+| Unanswerable handled correctly | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Off-topic refused before LLM call | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Raw citation validity | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
 
-Both runs had zero API errors and judged 22 answers per configuration. Latency varied because the free-tier providers throttled calls; do not use these runs to claim a reliable speed advantage.
+All three runs had zero API errors and judged 22 answers per configuration. Latency varied because the free-tier providers throttled calls; do not use these runs to claim a reliable speed advantage.
 
 ### Decision: use configuration B (500/75)
 
-B is selected as the default because it gives the strongest first-result ranking (higher MRR, hit@1 and hit@3) and a small correctness advantage averaged over two answer runs. A is better if the priority is maximizing recall across all five retrieved chunks. This is a trade-off: B's recall@5 is 0.875 versus A's 0.917. Given the user experience and the repeated q06/q14/q24 improvements with B, the project prioritizes a more useful top-ranked passage and answer quality. The default is now `CHUNK_CONFIG=B`.
+B is selected as the default because it gives the strongest first-result ranking (higher MRR, hit@1 and hit@3) and a small correctness advantage averaged over three answer runs (1.60 against 1.54). A is better if the priority is maximizing recall across all five retrieved chunks. This is a trade-off: B's recall@5 is 0.875 versus A's 0.917. Given the user experience and the repeated q06/q14/q24 improvements with B, the project prioritizes a more useful top-ranked passage and answer quality. The default is now `CHUNK_CONFIG=B`.
 
 The set is small (24 answerable questions), and answer/judge results vary by run. Treat this as a reasoned project choice, not proof that B is universally better.
 
 ## 6. Failure analysis
 
-For configuration A with prompt v2, five questions were failed or only partly right. The two runs show which issues the smaller config B chunks helped with; each case was traced through the saved per-question results.
+For configuration A with prompt v2, five questions were failed or only partly right. The runs show which issues the smaller config B chunks helped with; each case was traced through the saved per-question results.
 
 **q21: retrieval fails on a broad two-document question (front matter wins in both configs).** *"What does NIST AI 600-1 call AI hallucinations, and which OWASP 2025 risk covers the same problem?"* The top 5 were:
 
@@ -139,21 +139,21 @@ These pages mention both document names, so they match a question that *names th
 - The OWASP definition (page 36) was retrieved first.
 - NIST AI 600-1 page 14 was retrieved, but not the page-13 paragraph that actually defines information integrity.
 
-Prompt **v2** allows partial answers. In both prompt-v2 runs, config A gave a partial answer (correctness 1), while config B answered both parts (correctness 2).
+Prompt **v2** allows partial answers. In the first two prompt-v2 runs, config A gave a partial answer (correctness 1), while config B answered both parts (correctness 2).
 
 **q06: two definitions on neighbouring pages were mixed up.** *"What are AI RMF use-case profiles and temporal profiles?"*
 
 - The temporal-profile chunk (page 38, C1) was retrieved, and so was the *cross-sectoral* profile definition (page 39, C2).
 - The chunk containing the use-case profile definition, the start of page 38's section, ranked below the top 5.
 
-With config A, the model described use-case profiles using the cross-sectoral text. The judge gave correctness 0 but marked the answer *faithful*; that is the known judge error because the cited passage is about a different profile type. Config B answered q06 correctly (correctness 2) in both runs, consistent with its smaller chunks. The judge calibration sample is summarized in section 7.
+With config A, the model described use-case profiles using the cross-sectoral text. The judge gave correctness 0 but marked the answer *faithful*; that is the known judge error because the cited passage is about a different profile type. Config B answered q06 correctly (correctness 2) in all three runs, consistent with its smaller chunks. The judge calibration sample is summarized in section 7.
 
-**q22: incomplete multi-part answer (correctness 1).** Both sources were retrieved (NIST page 20, OWASP page 9), and the answer is faithful. It left out two points of the reference: graceful degradation, and the specific security concerns (adversarial examples, data poisoning, exfiltration). This is answer completeness, not retrieval.
+**q22: incomplete multi-part answer (correctness 1).** Both sources were retrieved (NIST page 20, OWASP page 9), and the answer is faithful. It left out two points of the reference: graceful degradation, and the specific security concerns (adversarial examples, data poisoning, exfiltration). This is answer completeness, not retrieval. In run 3 the situation reversed for B: its q22 answer was judged unfaithful (correctness 0), while A's answer to the same question was faithful. Both configurations retrieved the expected sources, so this is an answer-generation failure, not a retrieval one.
 
 **Patterns behind these failures.**
 
 - **Ranking noise.** Table-of-contents pages and front matter repeat titles, so they can outrank the useful passage; this still affects q21.
-- **B moves useful material up.** Across both runs, B had higher hit@1 and MRR and fixed q06, q14 and q24, but its lower recall@5 means it can miss some expected evidence.
+- **B moves useful material up.** Across all three runs, B had higher hit@1 and MRR and answered q06, q14 and q24 better than A, but its lower recall@5 means it can miss some expected evidence.
 - **Citation ID checks are not the same as faithfulness.** Raw citation validity was 100%, but the judge found some unsupported or incomplete claims; the user-approved 15-row calibration sample matched the judge verdicts; see section 7 for the independence caveat. A reranker or neighbouring-chunk expansion could be future improvements.
 
 ## 7. Judge reliability
@@ -178,5 +178,5 @@ With config A, the model described use-case profiles using the cross-sectoral te
 - **Page-level labels** overstate retrieval quality when a page holds several chunks (q14).
 - **Thresholds were calibrated on the evaluation set itself.**
 - **The judge is not yet validated against hand labels.**
-- **Only two answer runs.** They show some run-to-run variation but are not enough to estimate a reliable distribution or confidence interval.
+- **Only three answer runs.** They show real run-to-run variation (A's mean correctness ranged from 1.46 to 1.63 per run) but are not enough to estimate a reliable distribution or confidence interval.
 - **Latency** was measured under free-tier throttling.
