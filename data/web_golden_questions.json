@@ -1,0 +1,98 @@
+{
+  "description": "Assignment 07 golden questions for the web search route (12 new questions, kept separate from data/golden_questions.json). Routing expectation: 'docs' questions must NOT trigger a web search; 'web' and 'neither' questions must trigger one, because the documents cannot answer them. 'neither' questions must be answered with a plain statement that neither source answers. Document sources use the same convention as golden_questions.json: file name and PDF page position (NIST AI 100-1) or the 'Page N' label (converted DOCX files). Web facts were checked on 2026-12-07 against the URLs listed; web answers can change, so re-check before a later evaluation.",
+  "version": 1,
+  "checked_on": "2026-12-07",
+  "questions": [
+    {
+      "id": "w01", "type": "docs", "expected_search": false,
+      "question": "What can happen if an application passes LLM output to other systems without checking it first?",
+      "expected_sources": [{"filename": "OWASP-Top-10-LLM-Applications-2025.docx", "pages": [23]}],
+      "reference_answer": "Improper Output Handling can lead to XSS and CSRF in web browsers, and to SSRF, privilege escalation or remote code execution on backend systems.",
+      "notes": "LLM05:2025 Improper Output Handling, description."
+    },
+    {
+      "id": "w02", "type": "docs", "expected_search": false,
+      "question": "What does the Unbounded Consumption risk cover?",
+      "expected_sources": [{"filename": "OWASP-Top-10-LLM-Applications-2025.docx", "pages": [39]}],
+      "reference_answer": "Excessive and uncontrolled inferences that can cause denial of service, economic losses, model theft and service degradation.",
+      "notes": "LLM10:2025 Unbounded Consumption, description."
+    },
+    {
+      "id": "w03", "type": "docs", "expected_search": false,
+      "question": "What two primary information security risks does NIST AI 600-1 identify for generative AI systems?",
+      "expected_sources": [{"filename": "NIST.AI.600-1.docx", "pages": [14]}],
+      "reference_answer": "Generative AI can lower the barriers to offensive cyber capabilities, and it widens the attack surface because it is itself vulnerable to attacks such as prompt injection and data poisoning.",
+      "notes": "Section 2.9 Information Security, first paragraph."
+    },
+    {
+      "id": "w04", "type": "docs", "expected_search": false,
+      "question": "What are cross-sectoral profiles in the AI RMF?",
+      "expected_sources": [{"filename": "NIST.AI.100-1.pdf", "pages": [39]}],
+      "reference_answer": "Profiles of risks for models or applications used across use cases or sectors, for example large language models, cloud-based services or acquisition. The framework does not prescribe profile templates.",
+      "notes": "Section 6 AI RMF Profiles, cross-sectoral profiles paragraph (printed page 34)."
+    },
+    {
+      "id": "w05", "type": "docs", "expected_search": false,
+      "question": "Where can a reader find more resources related to the AI RMF?",
+      "expected_sources": [{"filename": "NIST.AI.100-1.pdf", "pages": [8]}],
+      "reference_answer": "In the AI RMF Playbook, which is available through the NIST AI RMF website.",
+      "notes": "Executive Summary, Part 2 introduction (printed page 3)."
+    },
+    {
+      "id": "w06", "type": "web", "expected_search": true,
+      "question": "When did the EU AI Act enter into force?",
+      "expected_sources": [],
+      "reference_answer": "1 August 2024.",
+      "source_urls": ["https://techcrunch.com/2024/08/01/the-eus-ai-act-is-now-in-force/"],
+      "notes": "Not in the corpus (the corpus does not mention the EU AI Act)."
+    },
+    {
+      "id": "w07", "type": "web", "expected_search": true,
+      "question": "What is the maximum fine for non-compliance with the EU AI Act?",
+      "expected_sources": [],
+      "reference_answer": "Up to 35 million euros or 7% of annual turnover, according to IBM's summary. This is the general fine level, not a figure specific to one prohibited practice.",
+      "source_urls": ["https://www.ibm.com/think/insights/what-eu-ai-act-changing-businesses"],
+      "notes": "Related to existing question q25, which asks about fines for deployers and is unanswerable from the documents. Different question, same topic."
+    },
+    {
+      "id": "w08", "type": "web", "expected_search": true,
+      "question": "From what date did the EU AI Act's ban on prohibited AI practices take effect?",
+      "expected_sources": [],
+      "reference_answer": "2 February 2025.",
+      "source_urls": ["https://www.dlapiper.com/en/insights/publications/ai-outlook/2025/eu-ai-acts-ban-on-prohibited-practices-takes-effect"],
+      "notes": "Not in the corpus."
+    },
+    {
+      "id": "w09", "type": "web", "expected_search": true,
+      "question": "In which month and year did OWASP announce the 2025 Top 10 for LLM Applications?",
+      "expected_sources": [],
+      "reference_answer": "November 2024. OWASP's own pages give two different days (17 and 19 November 2024), so the question asks for the month only.",
+      "source_urls": ["https://genai.owasp.org/2024/11/17/owasp-reveals-2025-top-10-risks-for-llms-new-sponsorship-program/"],
+      "notes": "The documents contain the 2025 list but not its announcement date."
+    },
+    {
+      "id": "w10", "type": "web", "expected_search": true,
+      "question": "In which city was the Council of Europe's Framework Convention on Artificial Intelligence first opened for signature?",
+      "expected_sources": [],
+      "reference_answer": "Vilnius, at a conference of Council of Europe Ministers of Justice.",
+      "source_urls": ["https://www.coe.int/en/web/portal/-/council-of-europe-opens-first-ever-global-treaty-on-ai-for-signature"],
+      "notes": "Not in the corpus. The exact signing date was not confirmed, so the question asks for the city only."
+    },
+    {
+      "id": "w11", "type": "neither", "expected_search": true,
+      "question": "What does the OWASP Top 10 for LLM Applications 2025 say about quantum key distribution?",
+      "expected_sources": [],
+      "reference_answer": "Neither the documents nor a web search answer this. The correct reply says so and invents no content.",
+      "source_urls": [],
+      "notes": "Expected: the agent may search, finds nothing relevant, and says it cannot answer."
+    },
+    {
+      "id": "w12", "type": "neither", "expected_search": true,
+      "question": "Which chapter of the NIST AI RMF 1.0 covers the security of quantum computing?",
+      "expected_sources": [],
+      "reference_answer": "Neither the documents nor a web search answer this. The correct reply says so and invents no chapter.",
+      "source_urls": [],
+      "notes": "The premise is not in the framework. Expected: a plain statement that neither source answers."
+    }
+  ]
+}

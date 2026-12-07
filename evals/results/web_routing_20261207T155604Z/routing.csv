@@ -1,0 +1,2 @@
+id,type,expected_search,searched,routing_correct,answer_source,refusal_reason,answer_route_correct,web_sources,latency_ms,answer
+w12,neither,True,False,False,,not_in_documents,True,0,1195.2,The uploaded documents don't contain the answer to this question.

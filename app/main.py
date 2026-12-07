@@ -33,6 +33,7 @@ from app.services.qa_service import QAService
 from app.storage.registry import DocumentRegistry
 from app.storage.users import UserRegistry
 from app.storage.vector_store import ChromaVectorStore
+from app.web_agent import GroqWebAgent, WebAgent
 
 logger = logging.getLogger("app")
 
@@ -90,12 +91,13 @@ def create_app(
     *,
     embedder: Embedder | None = None,
     llm: LLMClient | None = None,
+    web_agent: WebAgent | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application.
 
-    ``embedder`` and ``llm`` default to the real Gemini and Groq clients.
-    Tests pass deterministic fakes, so the test suite never calls a paid or
-    live API.
+    ``embedder``, ``llm`` and ``web_agent`` default to the real Gemini and Groq
+    clients. Tests pass deterministic fakes, so the test suite never calls a paid
+    or live API. ``web_agent`` is used only when WEB_SEARCH_ENABLED is true.
     """
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.secret_values())
@@ -125,7 +127,8 @@ def create_app(
     cached_embedder = build_embedder(settings, registry, embedder)
     retriever = Retriever(vectors, cached_embedder)
     app.state.document_service = DocumentService(settings, registry, vectors, cached_embedder)
-    app.state.qa_service = QAService(settings, registry, retriever, llm or GroqLLM(settings))
+    agent = web_agent or (GroqWebAgent(settings) if settings.web_search_enabled else None)
+    app.state.qa_service = QAService(settings, registry, retriever, llm or GroqLLM(settings), web_agent=agent)
     app.state.users = UserRegistry(settings.data_dir / "users.sqlite3")
     app.state.question_limiter = RateLimiter(settings.questions_per_minute)
     app.state.login_limiter = RateLimiter(settings.login_attempts_per_minute)

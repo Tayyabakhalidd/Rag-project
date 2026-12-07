@@ -176,6 +176,18 @@ The run uses real APIs (free tiers). Embeddings are cached in SQLite, so re-runs
 
 `notebooks/rag_pipeline.ipynb` runs the pipeline step by step. Part 1 covers validation, extraction and chunking. Part 2 covers embedding, retrieval and answering. Part 3 covers threshold calibration and the evaluation results. It is saved with its outputs. Part 2 needs the keys in `.env`.
 
+## Web search (Assignment 07)
+
+Set `WEB_SEARCH_ENABLED=true` in `.env` to let the answer model decide when to search the web (Groq's built-in browser search). The answer model must support it (for example `openai/gpt-oss-120b`). With the setting off (the default), the service answers from the documents only. Web answers are labelled "From the web" and list their URLs. They never carry document citations.
+
+To measure routing and latency on the 12 web questions (one live Groq call each):
+
+```
+python -m evals.run_web_routing
+```
+
+Results are written to `evals/results/web_routing_<timestamp>/`. See EVAL.md, section 10, and DESIGN.md, section 16.
+
 ## Limitations
 
 - **OCR:** scanned pages have no text layer and cannot be indexed.

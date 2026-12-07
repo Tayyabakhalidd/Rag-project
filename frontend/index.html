@@ -98,7 +98,20 @@
   {% if result %}
   <section id="answer">
     <h2>Answer</h2>
-    {% if result.answerable %}
+    {% if result.answerable and result.answer_source == 'web' %}
+    <article class="answer web-answer">
+      <header><strong>From the web</strong>: answered from a web search, not from your documents</header>
+      <p>{{ result.answer }}</p>
+      <footer>
+        <strong>Web sources</strong>
+        <ul class="sources">
+          {% for source in result.web_sources %}
+          <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </footer>
+    </article>
+    {% elif result.answerable %}
     <article class="answer">
       <p>{{ result.answer | cite_links }}</p>
       <footer>

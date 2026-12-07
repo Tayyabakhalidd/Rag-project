@@ -159,6 +159,13 @@ class RetrievedChunkOut(CitationOut):
     cited: bool = Field(description="True if the answer cites this chunk.")
 
 
+class WebSourceOut(BaseModel):
+    """A web page used for a web answer (title and URL only)."""
+
+    title: str
+    url: str
+
+
 class AskResponse(BaseModel):
     """The answer, its citations and every retrieved chunk."""
 
@@ -206,10 +213,18 @@ class AskResponse(BaseModel):
     general_knowledge: str | None = Field(
         description="Background from the model's general knowledge. Not from your documents and never cited."
     )
-    refusal_reason: Literal["not_in_documents", "off_topic", "no_documents", "output_blocked"] | None
+    refusal_reason: Literal["not_in_documents", "not_answered", "off_topic", "no_documents", "output_blocked"] | None
     citations: list[CitationOut]
     retrieved_count: int
     retrieved_chunks: list[RetrievedChunkOut]
+    answer_source: Literal["documents", "web"] | None = Field(
+        default=None,
+        description="'documents' when the answer cites the uploaded documents, 'web' when it came from a web search.",
+    )
+    web_sources: list[WebSourceOut] = Field(
+        default_factory=list,
+        description="Web pages the answer used. Never document citations; show them separately.",
+    )
     latency_ms: float
     request_id: str
 

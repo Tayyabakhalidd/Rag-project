@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=2000, ge=100, le=8000)
     # Sent only to reasoning-model families that accept it (see generation.py); "" disables it.
     llm_reasoning_effort: str = Field(default="low", description="low | medium | high, or empty")
+    # Agentic web search (Assignment 07). When true, the answer model decides through
+    # tool calling whether to search the web; the similarity floor no longer decides.
+    # Off by default so the document-only behaviour and its tests stay unchanged.
+    web_search_enabled: bool = Field(default=False, description="Let the LLM call Groq's browser search")
     # Subject area of the corpus. Questions clearly outside it are refused.
     corpus_topic: str = (
         "AI risk management, trustworthy and responsible AI, generative AI risks, "

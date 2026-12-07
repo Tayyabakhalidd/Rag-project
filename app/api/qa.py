@@ -7,7 +7,16 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.deps import get_qa_service, limit_questions, require_api_user
 from app.retrieval import RetrievedChunk
-from app.schemas import AskRequest, AskResponse, CitationOut, ErrorResponse, RetrievedChunkOut, SearchRequest, SearchResponse
+from app.schemas import (
+    AskRequest,
+    AskResponse,
+    CitationOut,
+    ErrorResponse,
+    RetrievedChunkOut,
+    SearchRequest,
+    SearchResponse,
+    WebSourceOut,
+)
 from app.services.qa_service import AskResult, QAService
 
 router = APIRouter(prefix="/api/v1", tags=["questions"])
@@ -38,6 +47,8 @@ def ask_response(result: AskResult, request_id: str) -> AskResponse:
         citations=[citation_out(chunk) for chunk in result.citations],
         retrieved_count=len(result.retrieved),
         retrieved_chunks=[chunk_out(chunk, chunk.citation_id in result.cited_ids) for chunk in result.retrieved],
+        answer_source=result.answer_source,
+        web_sources=[WebSourceOut(title=source.title, url=source.url) for source in result.web_sources],
         latency_ms=result.latency_ms,
         request_id=request_id,
     )

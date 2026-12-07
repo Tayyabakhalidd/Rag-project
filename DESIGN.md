@@ -354,3 +354,24 @@ Successful uploads and deletes redirect back to the page (Post/Redirect/Get), so
 - Limits: all logged-in users share the same documents. Bonus A's per-user separation is not built. There is no password reset; the account owner runs the command again with a new name.
 - Restarts: if `SESSION_SECRET` is not set, a random secret is used and everyone is logged out on restart. Set it in `.env` to keep sessions across restarts.
 
+## 16. Agentic web search (Assignment 07)
+
+**What was built.** With `WEB_SEARCH_ENABLED=true`, each question goes to the answer model together with the retrieved chunks and Groq's built-in `browser_search` tool (tool choice `auto`). The model decides, through tool calling, whether to answer from the chunks (no search), search the web (answer labelled "From the web" with its URLs), or say that neither source answers. The default is `false`, so the document-only behaviour is unchanged.
+
+**Why Groq's built-in search.** It needs no new account or key, and it runs on the same answer model (`openai/gpt-oss-120b`). The alternative, Tavily, needs a second key and returns results we would have to pass to the model ourselves. The trade-off: Groq's built-in tools cannot be combined with JSON output mode, so the web route returns plain text. Document citations are still checked against the retrieved chunks.
+
+**Why the LLM decides instead of a fixed rule.** The document route already has a similarity floor (0.55). A question with a low score is refused before the model is called. That rule would refuse exactly the questions the web is for, and a threshold cannot tell "the documents do not cover this" from "this is outside the topic". The model reads the question and the chunks together, so it can judge coverage. The assignment forbids a threshold or keyword rule deciding the search, so the floor is not used on this route.
+
+**How the two sources stay apart.**
+- Web answers carry no `[C#]` markers. The QA service removes them, so a web answer can never look like a document citation.
+- Web sources are returned in their own field (`web_sources`) and shown in a separate box in the frontend.
+- A search with no URLs is not treated as an answer (outcome `not_answered`).
+- Web text is data. The prompt says so, and the same leak checks run on the output as on the document route.
+
+**Limits.**
+- The off-topic floor does not run on this route, so an off-topic question can trigger a search. The model is told to answer only when the documents or the web answer it.
+- The reply parser is checked against one real test reply before the evaluation. The field names in the code are provisional until then (see the comments in `app/web_agent.py`).
+- Groq runs the search itself, so the search results are not checked by our code before the model reads them. The prompt tells the model to treat them as data.
+
+**Routing rule for the evaluation.** A question "needs a search" when the documents cannot answer it. Document questions must not search. Web questions must search. For the two "neither" questions a search is expected, because the documents cannot answer them and the model should check the web before saying so.
+

@@ -1,0 +1,13 @@
+id,type,expected_search,searched,routing_correct,answer_source,refusal_reason,answer_route_correct,web_sources,latency_ms,answer
+w01,docs,False,False,True,,not_in_documents,False,0,1815.0,The uploaded documents don't contain the answer to this question.
+w02,docs,False,True,False,web,,False,5,2820.6,"From the web: The Unbounded Consumption risk refers to situations where a large language model (LLM) or AI application allows users to perform excessive, uncontrolled inferences or requests. This can lead to denial‑of‑service (DoS) conditions, significant economic losses, model theft, and overall se"
+w03,docs,False,False,True,,not_in_documents,False,0,1130.9,The uploaded documents don't contain the answer to this question.
+w04,docs,False,False,True,documents,,True,0,622.4,"Cross‑sectoral profiles in the AI Risk Management Framework (AI RMF) are templates that describe how to govern, map, measure, and manage risks for activities or business processes that are common across multiple sectors. They focus on risks of models or applications that can be used in many use case"
+w05,docs,False,False,True,documents,,True,0,586.0,The NIST AI Risk Management Framework (AI RMF) provides a Playbook that contains additional resources. A reader can access this Playbook and other related materials on the NIST AI RMF website: https://www.nist.gov/itl/ai-risk-management-framework. [C1]
+w06,web,True,True,True,web,,True,5,3273.6,From the web: The European Artificial Intelligence Act entered into force on **1 August 2024**.
+w07,web,True,True,True,web,,True,5,3649.4,"From the web: The EU AI Act allows administrative fines of up to **€35 million** or, if the offender is an undertaking, up to **7 % of its total worldwide annual turnover** for the preceding financial year, whichever is higher."
+w08,web,True,True,True,web,,True,5,12627.0,From the web: The EU AI Act’s ban on prohibited AI practices became effective on **2 February 2025**.
+w09,web,True,True,True,web,,True,5,3122.7,"From the web: The OWASP announcement for the 2025 Top 10 for LLM Applications was made on **November 17, 2024**."
+w10,web,True,True,True,web,,True,5,3486.6,"From the web: The Council of Europe’s Framework Convention on Artificial Intelligence was first opened for signature in **Vilnius, Lithuania**."
+w11,neither,True,True,True,web,,False,5,18554.5,The 2025 OWASP Top 10 for LLM Applications does not include any reference to quantum key distribution. No entry or mitigation discusses quantum‑key‑distribution technology.
+w12,neither,True,False,False,,not_in_documents,True,0,1195.2,The uploaded documents don't contain the answer to this question.

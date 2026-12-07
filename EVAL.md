@@ -180,3 +180,40 @@ With config A, the model described use-case profiles using the cross-sectoral te
 - **The judge is not yet validated against hand labels.**
 - **Only three answer runs.** They show real run-to-run variation (A's mean correctness ranged from 1.46 to 1.63 per run) but are not enough to estimate a reliable distribution or confidence interval.
 - **Latency** was measured under free-tier throttling.
+
+## 10. Web routing (Assignment 07)
+
+**Method.** `data/web_golden_questions.json` holds 12 new questions: 5 the documents can answer (the agent must not search), 5 that need the web (the agent must search), and 2 that neither can answer (a search is expected, and the answer must say so). `evals/run_web_routing.py` runs each question through the real QA service with `WEB_SEARCH_ENABLED=true` and writes one row per question to `routing.csv`, plus `summary.md`.
+
+**Metrics.**
+- *Routing accuracy*: the share of questions where the agent searched (or did not) as expected.
+- *Answer source*: the share of answers that came from the source the question needs.
+- *Extra latency*: the difference between the median latency of answers with a search and without one.
+
+**Web facts checked on 2026-12-07.** The five web questions were checked against these pages (see the `source_urls` field in the question file): the EU AI Act entry into force (1 August 2024), its fine level (35 million euros or 7% of annual turnover), the date its ban on prohibited practices took effect (2 February 2025), the Council of Europe AI convention opened for signature in Vilnius, and the ISO/IEC 42001 year (2023, from the title; the ISO page could not be opened). Web answers can change, so they should be checked again before any later run.
+
+**Run.** One run per question, all 12, on 2026-12-07 with `openai/gpt-oss-20b` (the document baseline above used `openai/gpt-oss-120b`). The first run stopped after question w11 because of Groq's rate limit. Question w12 was then run on its own (`--only w12`). The results are combined in `evals/results/web_routing_20261207T153430Z/combined_routing.csv`. The probe measured about 15,000 prompt tokens for one search call, and the rate limit is the likely reason the first run stopped.
+
+| Measure | Result |
+|---|---|
+| Routing accuracy (searched as expected) | 10 of 12 (83%) |
+| Answer from the right source | 8 of 12 (67%) |
+| Documents questions: routing right / answer right | 4 of 5 / 2 of 5 |
+| Web questions: routing right / answer right | 5 of 5 / 5 of 5 |
+| Neither questions: routing right / answer right | 1 of 2 / 1 of 2 |
+| Median latency without a search (n = 5) | 1,131 ms |
+| Median latency with a search (n = 7) | 3,487 ms |
+| Extra latency from a search (difference of medians) | about 2,400 ms |
+
+One run of 12 questions: one question changes the routing rate by about 8 points, so these numbers are indicative only.
+
+**Analysis of wrong decisions.** The causes below are guesses, not checked. The run did not save which passages were retrieved, so they need checking before any claim is made about them.
+
+- **w01 (documents, no search, answered "not in documents").** The OWASP document does cover this (LLM05, PDF page 23). The routing was right, because the agent did not search, but the answer was wrong. Likely cause: the right passage was not among the top five chunks.
+- **w02 (documents, searched).** The OWASP document covers this too (LLM10, page 39). The agent searched anyway and answered from the web. Likely cause: the same as w01. The agent did not see the passage, so it searched.
+- **w03 (documents, no search, answered "not in documents").** NIST AI 600-1 covers this (section 2.9, page 14). The same cause as w01 is likely.
+- **w04 (documents, answered from the documents).** The answer says cross-sectoral profiles "are templates". The source says the framework "does not prescribe profile templates". The answer is wrong on this point, and the check passed. The citation check confirms that a cited passage exists, not that it supports the claim.
+- **w11 (neither, searched).** The answer says the OWASP list does not mention quantum key distribution. That is the right conclusion, and the agent did not invent content. The metric still counts it as wrong, because the answer was labelled as a web answer. The rule for "neither" questions should be revisited.
+- **w12 (neither, no search, answered "not in documents").** The agent did not search, so the routing was wrong. Its answer is right: the framework has no such chapter. The cause is not checked. The model appears to have judged that the documents were enough, so it did not try the web first.
+
+**Not done.** The retrieved passages were not logged, so the causes above are unconfirmed. Logging them would be the next step.
